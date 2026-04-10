@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lougy's Birthday 🎂</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300;1,500&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================
+       CSS VARIABLES & RESET
+    ========================================== */
+    :root {
+      --gold:        #d4af37;
+      --gold-light:  #f0d060;
+      --gold-dark:   #a07c10;
+      --black:       #0a0a0a;
+      --black-soft:  #111111;
+      --black-card:  #161616;
+      --white:       #fdf8ee;
+      --white-dim:   rgba(253,248,238,0.7);
+      --glow:        0 0 20px rgba(212,175,55,0.5), 0 0 60px rgba(212,175,55,0.2);
+      --glow-sm:     0 0 10px rgba(212,175,55,0.4);
+      --shadow:      0 8px 40px rgba(0,0,0,0.7);
+      --radius:      20px;
+      --radius-sm:   12px;
+      --transition:  all 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* ==========================================
+       CANVAS – HEARTS & CONFETTI
+    ========================================== */
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ==========================================
+       AUDIO ELEMENTS (hidden)
+    ========================================== */
+    audio { display: none; }
+
+    /* ==========================================
+       LANDING SCREEN
+    ========================================== */
+    #landing {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 50% 40%, #1a1200 0%, #0a0a0a 70%);
+      text-align: center;
+      padding: 2rem;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    #landing.hidden {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    /* Decorative ring */
+    .landing-ring {
+      position: absolute;
+      width: min(80vw, 500px);
+      height: min(80vw, 500px);
+      border-radius: 50%;
+      border: 1px solid rgba(212,175,55,0.15);
+      animation: pulse-ring 3s ease-in-out infinite;
+    }
+    .landing-ring:nth-child(2) { animation-delay: 1s; transform: scale(1.15); border-color: rgba(212,175,55,0.08); }
+    .landing-ring:nth-child(3) { animation-delay: 2s; transform: scale(1.35); border-color: rgba(212,175,55,0.05); }
+
+    @keyframes pulse-ring {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50%       { transform: scale(1.06); opacity: 0.7; }
+    }
+
+    .landing-content { position: relative; z-index: 2; }
+
+    .landing-emoji {
+      font-size: clamp(3rem, 10vw, 5rem);
+      animation: float-slow 3s ease-in-out infinite;
+      display: block;
+      margin-bottom: 1.5rem;
+      filter: drop-shadow(0 0 20px rgba(212,175,55,0.6));
+    }
+
+    @keyframes float-slow {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-12px); }
+    }
+
+    .landing-pre {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 3.5vw, 1.4rem);
+      color: var(--gold-light);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.6rem;
+      opacity: 0;
+      animation: fade-up 1s 0.3s forwards;
+    }
+
+    .landing-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 6vw, 3.2rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.25;
+      margin-bottom: 2.5rem;
+      text-shadow: 0 0 30px rgba(212,175,55,0.3);
+      opacity: 0;
+      animation: fade-up 1s 0.6s forwards;
+    }
+
+    .landing-title span { color: var(--gold); }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Open button */
+    .btn-open {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem 2.5rem;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--black);
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 50%, var(--gold-dark) 100%);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: var(--glow), inset 0 1px 0 rgba(255,255,255,0.2);
+      transition: var(--transition);
+      overflow: hidden;
+      opacity: 0;
+      animation: fade-up 1s 1s forwards;
+    }
+    .btn-open::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.25) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+    .btn-open:hover::before { transform: translateX(100%); }
+    .btn-open:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 0 35px rgba(212,175,55,0.75), 0 0 80px rgba(212,175,55,0.3);
+    }
+    .btn-open:active { transform: scale(0.97); }
+
+    /* ==========================================
+       MAIN CONTENT
+    ========================================== */
+    #main {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 2rem 1.2rem 4rem;
+      position: relative;
+      z-index: 1;
+    }
+    #main.visible { display: flex; }
+
+    /* Elegant divider */
+    .divider {
+      width: 120px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 0.5rem auto;
+    }
+    .divider-wide {
+      width: 200px;
+      margin: 1.5rem auto;
+    }
+
+    /* ==========================================
+       HERO SECTION
+    ========================================== */
+    .hero {
+      text-align: center;
+      padding: 3rem 1rem 2rem;
+      max-width: 680px;
+      width: 100%;
+      animation: fade-up 0.8s 0.1s both;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 0.35rem 1.2rem;
+      border: 1px solid var(--gold);
+      border-radius: 50px;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      box-shadow: var(--glow-sm);
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 9vw, 4.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--white);
+      text-shadow: 0 0 40px rgba(212,175,55,0.25);
+      margin-bottom: 0.5rem;
+    }
+    .hero-title .gold { color: var(--gold); }
+
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 3.5vw, 1.35rem);
+      color: var(--gold-light);
+      opacity: 0.9;
+      margin-top: 1rem;
+      line-height: 1.6;
+    }
+
+    /* ==========================================
+       INFO CARDS
+    ========================================== */
+    .cards-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      width: 100%;
+      max-width: 680px;
+      margin-top: 1rem;
+      animation: fade-up 0.8s 0.25s both;
+    }
+
+    .info-card {
+      flex: 1 1 160px;
+      max-width: 200px;
+      background: var(--black-card);
+      border: 1px solid rgba(212,175,55,0.2);
+      border-radius: var(--radius);
+      padding: 1.4rem 1rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .info-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-dark));
+    }
+    .info-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(212,175,55,0.5);
+      box-shadow: var(--shadow), var(--glow-sm);
+    }
+
+    .info-card-icon { font-size: 1.8rem; margin-bottom: 0.5rem; display: block; }
+    .info-card-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.3rem;
+    }
+    .info-card-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--white);
+      line-height: 1.3;
+    }
+
+    /* ==========================================
+       COUNTDOWN
+    ========================================== */
+    .countdown-section {
+      width: 100%;
+      max-width: 680px;
+      margin-top: 2rem;
+      animation: fade-up 0.8s 0.4s both;
+    }
+
+    .section-label {
+      text-align: center;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+
+    .countdown-grid {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .cd-unit {
+      background: var(--black-card);
+      border: 1px solid rgba(212,175,55,0.2);
+      border-radius: var(--radius);
+      padding: 1.2rem 0.8rem;
+      min-width: 80px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      flex: 1 1 70px;
+      max-width: 130px;
+      transition: var(--transition);
+    }
+    .cd-unit:hover { border-color: rgba(212,175,55,0.5); box-shadow: var(--shadow), var(--glow-sm); }
+    .cd-unit::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      height: 1px;
+      background: rgba(212,175,55,0.08);
+    }
+
+    .cd-num {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 7vw, 3rem);
+      font-weight: 700;
+      color: var(--gold-light);
+      text-shadow: var(--glow-sm);
+      display: block;
+      line-height: 1;
+      transition: transform 0.2s ease;
+    }
+    .cd-num.tick { transform: scale(1.1); }
+
+    .cd-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--white-dim);
+      margin-top: 0.4rem;
+      display: block;
+    }
+
+    #birthday-msg {
+      display: none;
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      color: var(--gold);
+      text-shadow: var(--glow);
+      padding: 1.5rem;
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { text-shadow: 0 0 20px rgba(212,175,55,0.5); }
+      50%       { text-shadow: 0 0 40px rgba(212,175,55,0.9), 0 0 80px rgba(212,175,55,0.4); }
+    }
+
+    /* ==========================================
+       VIDEO SECTION
+    ========================================== */
+    .video-section {
+      width: 100%;
+      max-width: 680px;
+      margin-top: 2.5rem;
+      animation: fade-up 0.8s 0.55s both;
+    }
+
+    .video-wrapper {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid rgba(212,175,55,0.25);
+      box-shadow: var(--shadow), 0 0 40px rgba(212,175,55,0.12);
+      background: #0e0c08;
+      aspect-ratio: 16/9;
+    }
+    .video-wrapper video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: var(--radius);
+    }
+
+    /* Placeholder overlay if no video */
+    .video-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at center, #1a1200 0%, #0a0a0a 100%);
+      color: var(--gold);
+      font-size: 3rem;
+      gap: 0.5rem;
+    }
+    .video-placeholder p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      color: var(--white-dim);
+      font-style: italic;
+    }
+
+    /* ==========================================
+       MESSAGE SECTION
+    ========================================== */
+    .message-section {
+      width: 100%;
+      max-width: 680px;
+      margin-top: 2.5rem;
+      animation: fade-up 0.8s 0.7s both;
+    }
+
+    .message-card {
+      background: var(--black-card);
+      border: 1px solid rgba(212,175,55,0.2);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      position: relative;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .message-card::before {
+      content: '❝';
+      position: absolute;
+      top: -0.5rem;
+      left: 1.5rem;
+      font-size: 6rem;
+      color: rgba(212,175,55,0.06);
+      font-family: serif;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .message-text {
+      font-family: 'Cairo', sans-serif;
+      font-size: clamp(1.05rem, 3.5vw, 1.25rem);
+      font-weight: 400;
+      line-height: 2;
+      color: var(--white);
+      text-align: center;
+      direction: rtl;
+    }
+    .message-text strong { color: var(--gold-light); font-weight: 700; }
+    .message-hearts {
+      font-size: 1.5rem;
+      margin-top: 1.2rem;
+      display: block;
+      animation: float-slow 2.5s ease-in-out infinite;
+    }
+
+    /* ==========================================
+       RSVP SECTION
+    ========================================== */
+    .rsvp-section {
+      width: 100%;
+      max-width: 560px;
+      margin-top: 2.5rem;
+      animation: fade-up 0.8s 0.85s both;
+    }
+
+    .rsvp-card {
+      background: var(--black-card);
+      border: 1px solid rgba(212,175,55,0.2);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .rsvp-question {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.2rem, 4vw, 1.6rem);
+      color: var(--white);
+      margin-bottom: 1.8rem;
+    }
+
+    .rsvp-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-rsvp {
+      padding: 0.85rem 1.8rem;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+      color: var(--black);
+      box-shadow: var(--glow);
+    }
+    .btn-yes:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 0 35px rgba(212,175,55,0.75), 0 0 80px rgba(212,175,55,0.3);
+    }
+
+    .btn-maybe {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid rgba(212,175,55,0.4);
+    }
+    .btn-maybe:hover {
+      background: rgba(212,175,55,0.1);
+      border-color: var(--gold);
+      transform: translateY(-3px);
+    }
+
+    .rsvp-reply {
+      margin-top: 1.5rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: var(--gold-light);
+      min-height: 2rem;
+      display: block;
+      transition: var(--transition);
+      text-shadow: var(--glow-sm);
+    }
+
+    /* ==========================================
+       FOOTER
+    ========================================== */
+    .footer {
+      margin-top: 4rem;
+      text-align: center;
+      color: rgba(212,175,55,0.35);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      animation: fade-up 0.8s 1s both;
+    }
+    .footer span { color: var(--gold); font-size: 1rem; }
+
+    /* ==========================================
+       MUSIC TOGGLE
+    ========================================== */
+    #music-toggle {
+      position: fixed;
+      top: 1.2rem;
+      left: 1.2rem;
+      z-index: 200;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(20,15,0,0.8);
+      border: 1px solid rgba(212,175,55,0.4);
+      color: var(--gold);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+      transition: var(--transition);
+      box-shadow: var(--glow-sm);
+    }
+    #music-toggle:hover { background: rgba(212,175,55,0.15); transform: scale(1.1); }
+    #music-toggle.active { display: flex; }
+
+    /* ==========================================
+       SCROLL ANIMATIONS
+    ========================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ==========================================
+       RESPONSIVE
+    ========================================== */
+    @media (max-width: 480px) {
+      .cards-row { gap: 0.7rem; }
+      .info-card { padding: 1.1rem 0.7rem; }
+      .countdown-grid { gap: 0.5rem; }
+      .cd-unit { padding: 1rem 0.5rem; min-width: 60px; }
+      .message-card, .rsvp-card { padding: 2rem 1.2rem; }
+      .rsvp-buttons { flex-direction: column; align-items: stretch; }
+    }
+
+    /* ==========================================
+       LOADING SHIMMER (cosmetic)
+    ========================================== */
+    @keyframes shimmer {
+      from { background-position: -200% center; }
+      to   { background-position:  200% center; }
+    }
+    .gold-shimmer {
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-dark));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 3s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===================== AUDIO ===================== -->
+<!-- Replace src paths with your actual files -->
+<audio id="bg-music" loop>
+  <source src="music.mp3" type="audio/mpeg" />
+</audio>
+<audio id="tick-sound">
+  <source src="tick.mp3" type="audio/mpeg" />
+</audio>
+
+<!-- ===================== CANVAS ===================== -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ===================== MUSIC TOGGLE ===================== -->
+<button id="music-toggle" aria-label="Toggle music">🎵</button>
+
+<!-- ===================== LANDING ===================== -->
+<section id="landing" role="banner">
+  <!-- Decorative rings -->
+  <div class="landing-ring"></div>
+  <div class="landing-ring"></div>
+  <div class="landing-ring"></div>
+
+  <div class="landing-content">
+    <span class="landing-emoji">💌</span>
+    <p class="landing-pre">you are invited to something special…</p>
+    <h1 class="landing-title">A celebration made<br/>just for <span>her</span> ✨</h1>
+    <button class="btn-open" id="btn-open" onclick="openInvitation()">
+      ✨ &nbsp;Open Invitation&nbsp; ✨
+    </button>
+  </div>
+</section>
+
+<!-- ===================== MAIN CONTENT ===================== -->
+<main id="main">
+
+  <!-- === HERO === -->
+  <div class="hero">
+    <div class="hero-badge">🎀 &nbsp; Birthday Invitation &nbsp; 🎀</div>
+    <h1 class="hero-title">
+      <span class="gold-shimmer">Lougy's</span><br/>Birthday 🎂
+    </h1>
+    <div class="divider"></div>
+    <p class="hero-subtitle">
+      For the most beautiful girl in my life ❤️
+    </p>
+  </div>
+
+  <!-- === INFO CARDS === -->
+  <div class="cards-row reveal">
+    <div class="info-card">
+      <span class="info-card-icon">📅</span>
+      <div class="info-card-label">Date</div>
+      <div class="info-card-value">15 / 4 / 2026</div>
+    </div>
+    <div class="info-card">
+      <span class="info-card-icon">📍</span>
+      <div class="info-card-label">Location</div>
+      <div class="info-card-value">Coming Soon 👀</div>
+    </div>
+    <div class="info-card">
+      <span class="info-card-icon">💫</span>
+      <div class="info-card-label">Dress Code</div>
+      <div class="info-card-value">Black & Gold ✨</div>
+    </div>
+  </div>
+
+  <div class="divider divider-wide reveal"></div>
+
+  <!-- === COUNTDOWN === -->
+  <div class="countdown-section reveal">
+    <p class="section-label">⏳ &nbsp; Counting Down &nbsp; ⏳</p>
+    <div class="countdown-grid" id="countdown-grid">
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-days">00</span>
+        <span class="cd-label">Days</span>
+      </div>
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-hours">00</span>
+        <span class="cd-label">Hours</span>
+      </div>
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-mins">00</span>
+        <span class="cd-label">Minutes</span>
+      </div>
+      <div class="cd-unit">
+        <span class="cd-num" id="cd-secs">00</span>
+        <span class="cd-label">Seconds</span>
+      </div>
+    </div>
+    <p id="birthday-msg">🎉 It's her Birthday 🎂❤️</p>
+  </div>
+
+  <div class="divider divider-wide reveal"></div>
+
+  <!-- === VIDEO === -->
+  <div class="video-section reveal">
+    <p class="section-label">🎬 &nbsp; A Special Video &nbsp; 🎬</p>
+    <div class="video-wrapper">
+      <!-- Swap src="video.mp4" with your actual video file -->
+      <video id="birthday-video" controls playsinline poster="">
+        <source src="video.mp4" type="video/mp4" />
+      </video>
+      <!-- Shown when no video loads -->
+      <div class="video-placeholder" id="video-placeholder">
+        <span>🎥</span>
+        <p>Your special video goes here…</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider divider-wide reveal"></div>
+
+  <!-- === MESSAGE === -->
+  <div class="message-section reveal">
+    <p class="section-label">💌 &nbsp; A Message For You &nbsp; 💌</p>
+    <div class="message-card">
+      <p class="message-text">
+        <strong>مش مجرد عيد ميلاد…</strong><br/>
+        ده اليوم اللي الدنيا بقت أحلى فيه ❤️<br/><br/>
+        كل سنة وانتي ضحكتي وراحتي<br/>
+        وجناني الحلو 😌
+      </p>
+      <span class="message-hearts">❤️ 🌹 ❤️</span>
+    </div>
+  </div>
+
+  <div class="divider divider-wide reveal"></div>
+
+  <!-- === RSVP === -->
+  <div class="rsvp-section reveal">
+    <div class="rsvp-card">
+      <p class="rsvp-question">Will you come? 😏</p>
+      <div class="rsvp-buttons">
+        <button class="btn-rsvp btn-yes" onclick="rsvp('yes')">أكيد طبعًا 😍</button>
+        <button class="btn-rsvp btn-maybe" onclick="rsvp('maybe')">هفكر 🤔</button>
+      </div>
+      <span class="rsvp-reply" id="rsvp-reply"></span>
+    </div>
+  </div>
+
+  <!-- === FOOTER === -->
+  <footer class="footer reveal">
+    <p>Made with <span>❤️</span> just for Lougy &nbsp;·&nbsp; 15 April 2026</p>
+  </footer>
+
+</main>
+
+<!-- ===================== JAVASCRIPT ===================== -->
+<script>
+  /* ==============================================
+     1. OPEN INVITATION
+  ============================================== */
+  function openInvitation() {
+    const landing = document.getElementById('landing');
+    const main    = document.getElementById('main');
+    const toggle  = document.getElementById('music-toggle');
+
+    // Animate landing out
+    landing.classList.add('hidden');
+    setTimeout(() => { landing.style.display = 'none'; }, 900);
+
+    // Show main
+    main.classList.add('visible');
+
+    // Start music
+    const music = document.getElementById('bg-music');
+    music.volume = 0.45;
+    music.play().catch(() => {});   // autoplay might be blocked
+
+    // Show music toggle
+    toggle.classList.add('active');
+
+    // Start particles
+    startParticles();
+
+    // Scroll reveal observer
+    initReveal();
+
+    // Start countdown
+    startCountdown();
+
+    // Check video
+    checkVideo();
+  }
+
+  /* ==============================================
+     2. MUSIC TOGGLE
+  ============================================== */
+  const musicToggle = document.getElementById('music-toggle');
+  let musicPaused = false;
+
+  musicToggle.addEventListener('click', () => {
+    const music = document.getElementById('bg-music');
+    if (musicPaused) {
+      music.play();
+      musicToggle.textContent = '🎵';
+    } else {
+      music.pause();
+      musicToggle.textContent = '🔇';
+    }
+    musicPaused = !musicPaused;
+  });
+
+  /* ==============================================
+     3. COUNTDOWN TIMER
+  ============================================== */
+  function startCountdown() {
+    // Target: April 15, 2026, midnight local time
+    const target = new Date('2026-04-15T00:00:00').getTime();
+
+    const daysEl  = document.getElementById('cd-days');
+    const hoursEl = document.getElementById('cd-hours');
+    const minsEl  = document.getElementById('cd-mins');
+    const secsEl  = document.getElementById('cd-secs');
+    const grid    = document.getElementById('countdown-grid');
+    const bMsg    = document.getElementById('birthday-msg');
+    const tick    = document.getElementById('tick-sound');
+
+    function update() {
+      const now  = Date.now();
+      const diff = target - now;
+
+      if (diff <= 0) {
+        grid.style.display = 'none';
+        bMsg.style.display = 'block';
+        return;
+      }
+
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000)  / 60000);
+      const s = Math.floor((diff % 60000)    / 1000);
+
+      daysEl.textContent  = String(d).padStart(2, '0');
+      hoursEl.textContent = String(h).padStart(2, '0');
+      minsEl.textContent  = String(m).padStart(2, '0');
+      secsEl.textContent  = String(s).padStart(2, '0');
+
+      // Tick animation on second element
+      secsEl.classList.add('tick');
+      setTimeout(() => secsEl.classList.remove('tick'), 200);
+
+      // Tick sound (low volume, non-blocking)
+      if (!musicPaused) {
+        tick.volume = 0.15;
+        tick.currentTime = 0;
+        tick.play().catch(() => {});
+      }
+    }
+
+    update();
+    setInterval(update, 1000);
+  }
+
+  /* ==============================================
+     4. RSVP RESPONSES
+  ============================================== */
+  function rsvp(choice) {
+    const reply = document.getElementById('rsvp-reply');
+    if (choice === 'yes') {
+      reply.textContent = 'كنت عارف 😎❤️';
+      burst(); // confetti burst!
+    } else {
+      reply.textContent = 'لا لا مش اختيار 😏😂';
+    }
+  }
+
+  /* ==============================================
+     5. VIDEO PLACEHOLDER
+  ============================================== */
+  function checkVideo() {
+    const video  = document.getElementById('birthday-video');
+    const ph     = document.getElementById('video-placeholder');
+
+    video.addEventListener('loadeddata', () => { ph.style.display = 'none'; });
+    video.addEventListener('error', () => {
+      video.style.display = 'none';
+      ph.style.display = 'flex';
+    });
+
+    // If src is empty or doesn't load quickly
+    if (!video.src || video.src === window.location.href) {
+      video.style.display = 'none';
+      ph.style.display = 'flex';
+    }
+  }
+
+  /* ==============================================
+     6. SCROLL REVEAL
+  ============================================== */
+  function initReveal() {
+    const els = document.querySelectorAll('.reveal');
+    const io  = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+
+    els.forEach(el => io.observe(el));
+  }
+
+  /* ==============================================
+     7. PARTICLE SYSTEM — HEARTS & CONFETTI
+  ============================================== */
+  const canvas  = document.getElementById('particle-canvas');
+  const ctx     = canvas.getContext('2d');
+  let particles = [];
+  let rafId;
+  let burstQueue = 0;
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor(x, y, type) {
+      this.type   = type || (Math.random() < 0.5 ? 'heart' : 'confetti');
+      this.x      = x   ?? Math.random() * canvas.width;
+      this.y      = y   ?? -20;
+      this.size   = this.type === 'heart'
+                    ? 10 + Math.random() * 18
+                    : 6  + Math.random() * 10;
+      this.speedX = (Math.random() - 0.5) * 1.5;
+      this.speedY = 0.8 + Math.random() * 1.4;
+      this.alpha  = 0.6 + Math.random() * 0.4;
+      this.rot    = Math.random() * Math.PI * 2;
+      this.rotSpd = (Math.random() - 0.5) * 0.08;
+      this.wobble = Math.random() * Math.PI * 2;
+      this.wobbleSpd = 0.04 + Math.random() * 0.03;
+      // confetti colors cycling through gold palette
+      const colors = ['#d4af37','#f0d060','#a07c10','#ffe98a','#c8960c','#fff1b2'];
+      this.color  = colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = this.alpha;
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rot);
+
+      if (this.type === 'heart') {
+        drawHeart(ctx, this.size);
+      } else {
+        // confetti square
+        ctx.fillStyle = this.color;
+        ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size * 0.5);
+      }
+
+      ctx.restore();
+    }
+
+    update() {
+      this.wobble += this.wobbleSpd;
+      this.x += this.speedX + Math.sin(this.wobble) * 0.6;
+      this.y += this.speedY;
+      this.rot += this.rotSpd;
+      this.alpha -= 0.0015;
+    }
+
+    isDead() { return this.y > canvas.height + 30 || this.alpha <= 0; }
+  }
+
+  function drawHeart(c, size) {
+    c.beginPath();
+    c.moveTo(0, -size * 0.25);
+    c.bezierCurveTo( size * 0.5, -size * 0.8,  size * 1.1,  size * 0.1, 0,  size * 0.7);
+    c.bezierCurveTo(-size * 1.1,  size * 0.1, -size * 0.5, -size * 0.8, 0, -size * 0.25);
+    c.fillStyle = '#e0314e';
+    c.shadowColor = 'rgba(220,50,80,0.5)';
+    c.shadowBlur = 8;
+    c.fill();
+  }
+
+  function startParticles() {
+    resize();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  let frameCount = 0;
+  function loop() {
+    rafId = requestAnimationFrame(loop);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    frameCount++;
+
+    // Spawn heart every ~90 frames (≈1.5 s @ 60fps)
+    if (frameCount % 90 === 0) {
+      particles.push(new Particle(Math.random() * canvas.width, -20, 'heart'));
+    }
+    // Confetti drizzle every ~20 frames
+    if (frameCount % 20 === 0) {
+      particles.push(new Particle(Math.random() * canvas.width, -20, 'confetti'));
+    }
+
+    // Burst on rsvp-yes
+    while (burstQueue > 0) {
+      for (let i = 0; i < 18; i++) {
+        const p = new Particle(
+          canvas.width / 2 + (Math.random() - 0.5) * 200,
+          canvas.height / 2 + (Math.random() - 0.5) * 200,
+          Math.random() < 0.5 ? 'heart' : 'confetti'
+        );
+        p.speedY = -3 - Math.random() * 4;
+        p.speedX = (Math.random() - 0.5) * 8;
+        particles.push(p);
+      }
+      burstQueue--;
+    }
+
+    particles.forEach(p => { p.update(); p.draw(); });
+    particles = particles.filter(p => !p.isDead());
+  }
+
+  function burst() { burstQueue += 3; }
+
+  /* ==============================================
+     8. DISABLE VIDEO PLACEHOLDER FLICKER
+  ============================================== */
+  // Hide placeholder initially so it only shows when needed
+  document.getElementById('video-placeholder').style.display = 'none';
+</script>
+
+</body>
+</html>
